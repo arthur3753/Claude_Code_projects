@@ -1,0 +1,112 @@
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background-color: #f0f0f0;
+  font-family: Arial, sans-serif;
+}
+
+.rechner {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  padding: 16px;
+  width: 360px;
+}
+
+.anzeige {
+  background-color: #e8e8e8;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  text-align: right;
+  padding: 12px;
+  font-size: 24px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+
+/* Wissenschaftlicher Bereich: 5 Spalten */
+.tasten.wissenschaft {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.trennlinie {
+  border: none;
+  border-top: 1px solid #cccccc;
+  margin: 8px 0;
+}
+
+/* Basis-Bereich: 5 Spalten */
+.tasten.basis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* Alle Tasten */
+.tasten button {
+  padding: 12px 4px;
+  font-size: 14px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+}
+
+.tasten button:hover {
+  filter: brightness(0.92);
+}
+
+/* Wissenschaftliche Tasten: lila */
+.tasten button.wiss {
+  background-color: #e8d5f5;
+  color: #4a0080;
+  font-size: 12px;
+}
+
+/* Leere Taste in Reihe 1 */
+.tasten button.leer {
+  background-color: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.tasten button.leer:hover {
+  filter: none;
+}
+
+/* Operator-Tasten: blau */
+.tasten button.operator {
+  background-color: #cce5ff;
+  color: #004085;
+}
+
+/* Gleich-Taste: grün */
+.tasten button.gleich {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Löschen-Tasten: rot */
+.tasten button.loeschen {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* DEG-Modus: blau */
+.tasten button.modus-btn {
+  background-color: #004085 !important;
+  color: white !important;
+  font-weight: bold;
+}
+
+/* RAD-Modus: orange */
+.tasten button.modus-btn.rad {
+  background-color: #856404 !important;
+  color: white !important;
+}

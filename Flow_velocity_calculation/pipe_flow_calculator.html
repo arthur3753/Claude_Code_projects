@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowCalc — Pipe Velocity Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080e14;
+    --surface: #0d1820;
+    --surface2: #112030;
+    --border: #1e3a50;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b35;
+    --text: #c8dde8;
+    --text-dim: #4a7a96;
+    --text-bright: #e8f4fa;
+    --danger: #ff3d5a;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .page.active { display: flex; }
+
+  /* ══════════════════════════════════
+     LOGIN PAGE
+  ══════════════════════════════════ */
+  #login-page {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .login-container {
+    width: 100%;
+    max-width: 440px;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .login-logo .icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px; height: 72px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    margin-bottom: 1.2rem;
+    position: relative;
+    box-shadow: 0 0 30px rgba(0,212,255,0.2), inset 0 0 20px rgba(0,212,255,0.05);
+  }
+
+  .login-logo .icon-wrap svg {
+    width: 36px; height: 36px;
+    color: var(--accent);
+    animation: spin 8s linear infinite;
+  }
+
+  .login-logo h1 {
+    font-family: var(--display);
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: var(--text-bright);
+    text-transform: uppercase;
+  }
+
+  .login-logo h1 span { color: var(--accent); }
+
+  .login-logo p {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .card-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1.8rem;
+  }
+
+  .field {
+    margin-bottom: 1.4rem;
+  }
+
+  .field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 1px;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+  }
+
+  .field input.error { border-color: var(--danger); }
+
+  .error-msg {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--danger);
+    margin-top: 0.4rem;
+    display: none;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary:hover {
+    background: #33ddff;
+    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+  }
+
+  .btn-primary:active { transform: scale(0.99); }
+
+  .demo-hint {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .demo-hint span { color: var(--accent2); }
+
+  /* ══════════════════════════════════
+     CALC PAGE
+  ══════════════════════════════════ */
+  #calc-page {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .topbar-brand {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--text-bright);
+    text-transform: uppercase;
+  }
+
+  .topbar-brand span { color: var(--accent); }
+
+  .topbar-right { display: flex; align-items: center; gap: 1.5rem; }
+
+  .user-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .user-badge span { color: var(--accent2); }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── MAIN CONTENT ── */
+  .calc-main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+    max-width: 1300px;
+    margin: 0 auto;
+    width: 100%;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .panel-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+
+  .panel-header h2 {
+    font-family: var(--display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-bright);
+  }
+
+  .panel-header .badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .panel-body { padding: 1.5rem; }
+
+  /* ── INPUT GRID ── */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .input-group { position: relative; }
+
+  .input-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .input-group label .var-sym {
+    color: var(--accent3);
+    font-style: italic;
+    font-size: 0.8rem;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.08);
+  }
+
+  .input-row input {
+    flex: 1;
+    background: var(--bg);
+    border: none;
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    padding: 0.65rem 0.75rem;
+    outline: none;
+    min-width: 0;
+  }
+
+  .input-row .unit {
+    background: var(--surface2);
+    border-left: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0 0.75rem;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .input-row select {
+    background: var(--surface2);
+    border: none;
+    border-left: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0 0.6rem;
+    outline: none;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  .input-group .hint {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+    opacity: 0.7;
+  }
+
+  /* ── TABLE LOOKUP ── */
+  .table-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; padding: 1rem 1.5rem; }
+  .tab-content.active { display: block; }
+
+  .search-input-wrap {
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  .search-input-wrap input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 0.6rem 0.75rem 0.6rem 2rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input-wrap input:focus { border-color: var(--accent); }
+
+  .search-input-wrap .search-icon {
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+  }
+
+  .lookup-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+  }
+
+  .lookup-table thead tr {
+    background: var(--surface2);
+  }
+
+  .lookup-table th {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    color: var(--text-dim);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lookup-table td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid rgba(30,58,80,0.5);
+    color: var(--text);
+  }
+
+  .lookup-table tr.highlight td { color: var(--accent2); }
+
+  .lookup-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .lookup-table tbody tr:hover { background: rgba(0,212,255,0.05); }
+
+  .lookup-table tbody tr.selected { background: rgba(0,212,255,0.08); }
+  .lookup-table tbody tr.selected td { color: var(--accent); }
+
+  .use-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent2);
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .use-btn:hover { background: rgba(0,255,157,0.08); border-color: var(--accent2); }
+
+  /* ── RESULT PANEL ── */
+  .result-section {
+    margin-top: 1.5rem;
+  }
+
+  .result-section .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .result-section .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .formula-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-align: center;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  .formula-display span { color: var(--accent3); }
+  .formula-display em { color: var(--accent); font-style: normal; }
+
+  .result-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    transition: border-color 0.3s;
+  }
+
+  .result-card.primary {
+    grid-column: 1 / -1;
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.03);
+    box-shadow: 0 0 20px rgba(0,212,255,0.05);
+  }
+
+  .result-card .rc-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .result-card .rc-value {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .result-card.primary .rc-value { color: var(--accent); font-size: 2.8rem; }
+
+  .result-card .rc-unit {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 0.2rem;
+  }
+
+  .flow-regime {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+    margin-top: 0.5rem;
+  }
+
+  .flow-regime.laminar { background: rgba(0,255,157,0.1); color: var(--accent2); border: 1px solid rgba(0,255,157,0.3); }
+  .flow-regime.transitional { background: rgba(255,107,53,0.1); color: var(--accent3); border: 1px solid rgba(255,107,53,0.3); }
+  .flow-regime.turbulent { background: rgba(255,61,90,0.1); color: var(--danger); border: 1px solid rgba(255,61,90,0.3); }
+
+  .btn-calc {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+    margin-top: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-calc:hover {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 0 25px rgba(0,212,255,0.3);
+  }
+
+  .btn-calc:active { transform: scale(0.99); }
+
+  .btn-reset {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.6rem;
+    cursor: pointer;
+    margin-top: 0.6rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-reset:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+  }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+
+  /* ── DIAGRAM ── */
+  .pipe-diagram {
+    width: 100%;
+    height: 90px;
+    margin-bottom: 1rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .pulse { animation: pulse 2s ease infinite; }
+
+  .calc-result-animate {
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .calc-main { grid-template-columns: 1fr; }
+    .inputs-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════ -->
+<div id="login-page" class="page active">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 12h2m14 0h2M5 12a7 7 0 0114 0M5 12a7 7 0 0014 0M8 12h8"/>
+          <circle cx="12" cy="12" r="1"/>
+        </svg>
+      </div>
+      <h1>Flow<span>Calc</span></h1>
+      <p>Pipe Velocity Analysis System v2.4</p>
+    </div>
+
+    <div class="login-card">
+      <div class="card-label">// System Access — Authentication Required</div>
+
+      <div class="field">
+        <label>User ID</label>
+        <input type="text" id="login-user" placeholder="engineer_01" autocomplete="username">
+        <div class="error-msg" id="err-user">Invalid user ID</div>
+      </div>
+
+      <div class="field">
+        <label>Access Code</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+        <div class="error-msg" id="err-pass">Invalid access code</div>
+      </div>
+
+      <button class="btn-primary" onclick="doLogin()">Initialize Session</button>
+
+      <div class="demo-hint">
+        Demo credentials — user: <span>admin</span> &nbsp;|&nbsp; pass: <span>1234</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CALCULATOR PAGE
+══════════════════════════════════ -->
+<div id="calc-page" class="page">
+
+  <div class="topbar">
+    <div class="topbar-brand">Flow<span>Calc</span></div>
+    <div class="topbar-right">
+      <div class="user-badge">Logged in as <span id="display-user">—</span></div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="calc-main">
+
+    <!-- LEFT COLUMN: Inputs + Results -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+      <!-- INPUT PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="dot"></div>
+          <h2>Input Variables</h2>
+          <div class="badge">5 PARAMETERS</div>
+        </div>
+        <div class="panel-body">
+
+          <!-- Pipe SVG Diagram -->
+          <svg class="pipe-diagram" viewBox="0 0 600 90" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:0.6"/>
+                <stop offset="100%" style="stop-color:#00ff9d;stop-opacity:0.6"/>
+              </linearGradient>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L0,8 L8,4 z" fill="#00d4ff" opacity="0.8"/>
+              </marker>
+            </defs>
+            <!-- Pipe walls -->
+            <rect x="60" y="18" width="480" height="54" rx="2" fill="none" stroke="#1e3a50" stroke-width="1.5"/>
+            <rect x="60" y="20" width="480" height="50" rx="1" fill="rgba(0,212,255,0.03)"/>
+            <!-- Flow lines -->
+            <line x1="80" y1="45" x2="530" y2="45" stroke="url(#flowGrad)" stroke-width="1.5" stroke-dasharray="8,6" opacity="0.7">
+              <animate attributeName="stroke-dashoffset" values="0;-56" dur="1.5s" repeatCount="indefinite"/>
+            </line>
+            <line x1="80" y1="35" x2="530" y2="35" stroke="url(#flowGrad)" stroke-width="1" stroke-dasharray="5,9" opacity="0.4">
+              <animate attributeName="stroke-dashoffset" values="0;-56" dur="2s" repeatCount="indefinite"/>
+            </line>
+            <line x1="80" y1="55" x2="530" y2="55" stroke="url(#flowGrad)" stroke-width="1" stroke-dasharray="5,9" opacity="0.4">
+              <animate attributeName="stroke-dashoffset" values="0;-56" dur="1.8s" repeatCount="indefinite"/>
+            </line>
+            <!-- Diameter indicator -->
+            <line x1="30" y1="20" x2="30" y2="70" stroke="#4a7a96" stroke-width="1"/>
+            <line x1="26" y1="20" x2="34" y2="20" stroke="#4a7a96" stroke-width="1"/>
+            <line x1="26" y1="70" x2="34" y2="70" stroke="#4a7a96" stroke-width="1"/>
+            <text x="16" y="48" fill="#4a7a96" font-size="9" font-family="monospace">D</text>
+            <!-- Velocity arrow -->
+            <line x1="100" y1="45" x2="200" y2="45" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrow)" opacity="0.9"/>
+            <text x="130" y="38" fill="#00d4ff" font-size="9" font-family="monospace" opacity="0.8">v</text>
+            <!-- Labels -->
+            <text x="540" y="48" fill="#4a7a96" font-size="9" font-family="monospace">→ Flow</text>
+          </svg>
+
+          <div class="inputs-grid">
+            <!-- Variable 1: Volumetric Flow Rate -->
+            <div class="input-group">
+              <label><span class="var-sym">Q</span> Flow Rate</label>
+              <div class="input-row">
+                <input type="number" id="flow-rate" placeholder="0.05" step="0.001" min="0">
+                <select id="flow-unit">
+                  <option value="m3s">m³/s</option>
+                  <option value="m3h">m³/h</option>
+                  <option value="lps">L/s</option>
+                  <option value="lpm">L/min</option>
+                  <option value="gpm">GPM</option>
+                </select>
+              </div>
+              <div class="hint">Volumetric flow rate</div>
+            </div>
+
+            <!-- Variable 2: Pipe Diameter -->
+            <div class="input-group">
+              <label><span class="var-sym">D</span> Pipe Diameter</label>
+              <div class="input-row">
+                <input type="number" id="pipe-diam" placeholder="0.1" step="0.001" min="0">
+                <select id="diam-unit">
+                  <option value="m">m</option>
+                  <option value="mm">mm</option>
+                  <option value="in">in</option>
+                  <option value="ft">ft</option>
+                </select>
+              </div>
+              <div class="hint">Internal pipe diameter</div>
+            </div>
+
+            <!-- Variable 3: Fluid Density -->
+            <div class="input-group">
+              <label><span class="var-sym">ρ</span> Fluid Density</label>
+              <div class="input-row">
+                <input type="number" id="density" placeholder="1000" step="0.1" min="0">
+                <div class="unit">kg/m³</div>
+              </div>
+              <div class="hint">Select fluid from table →</div>
+            </div>
+
+            <!-- Variable 4: Dynamic Viscosity -->
+            <div class="input-group">
+              <label><span class="var-sym">μ</span> Dyn. Viscosity</label>
+              <div class="input-row">
+                <input type="number" id="viscosity" placeholder="0.001002" step="0.000001" min="0">
+                <div class="unit">Pa·s</div>
+              </div>
+              <div class="hint">Select fluid from table →</div>
+            </div>
+
+            <!-- Variable 5: Pipe Roughness -->
+            <div class="input-group" style="grid-column: 1 / -1;">
+              <label><span class="var-sym">ε</span> Pipe Roughness</label>
+              <div class="input-row">
+                <input type="number" id="roughness" placeholder="0.000046" step="0.000001" min="0">
+                <div class="unit">m</div>
+              </div>
+              <div class="hint">Absolute roughness — select material from table →</div>
+            </div>
+          </div>
+
+          <button class="btn-calc" onclick="calculate()">▶ Calculate Flow Velocity</button>
+          <button class="btn-reset" onclick="resetForm()">↺ Reset All Fields</button>
+        </div>
+      </div>
+
+      <!-- RESULTS PANEL -->
+      <div class="panel" id="result-panel">
+        <div class="panel-header">
+          <div class="dot" style="background:var(--accent2);box-shadow:0 0 8px var(--accent2)"></div>
+          <h2>Calculation Results</h2>
+          <div class="badge" id="result-status">AWAITING INPUT</div>
+        </div>
+        <div class="panel-body">
+
+          <div class="formula-display">
+            <em>v</em> = <span>Q</span> / A &nbsp;=&nbsp; <span>Q</span> / (π·<em>D</em>²/4) &nbsp;|&nbsp; Re = <em>ρ·v·D</em> / <span>μ</span>
+          </div>
+
+          <div id="result-output" style="color:var(--text-dim); font-family:var(--mono); font-size:0.75rem; text-align:center; padding: 1rem 0;">
+            Enter values above and click Calculate to see results.
+          </div>
+
+        </div>
+        <div class="status-bar">
+          <div class="status-dot pulse"></div>
+          <span id="status-msg">System ready — awaiting calculation</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Lookup Tables -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="dot" style="background:var(--accent3);box-shadow:0 0 8px var(--accent3)"></div>
+          <h2>Reference Tables</h2>
+          <div class="badge">2 TABLES</div>
+        </div>
+
+        <div class="table-tabs">
+          <button class="tab-btn active" onclick="switchTab('fluids')">Fluid Properties</button>
+          <button class="tab-btn" onclick="switchTab('pipes')">Pipe Materials</button>
+        </div>
+
+        <!-- TABLE 1: Fluid Properties -->
+        <div id="tab-fluids" class="tab-content active">
+          <div class="search-input-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="fluid-search" placeholder="Search fluid..." oninput="filterTable('fluid')">
+          </div>
+          <table class="lookup-table" id="fluid-table">
+            <thead>
+              <tr>
+                <th>Fluid</th>
+                <th>ρ (kg/m³)</th>
+                <th>μ (Pa·s)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="fluid-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- TABLE 2: Pipe Materials -->
+        <div id="tab-pipes" class="tab-content">
+          <div class="search-input-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="pipe-search" placeholder="Search material..." oninput="filterTable('pipe')">
+          </div>
+          <table class="lookup-table" id="pipe-table">
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>ε (mm)</th>
+                <th>Condition</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="pipe-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INFO CARD -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="dot" style="background:#7c3aed;box-shadow:0 0 8px #7c3aed"></div>
+          <h2>Flow Regime</h2>
+        </div>
+        <div class="panel-body" style="padding:1rem 1.5rem;">
+          <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);margin-bottom:0.75rem;letter-spacing:0.1em;">REYNOLDS NUMBER CLASSIFICATION</div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:40px;height:3px;background:var(--accent2);border-radius:2px;box-shadow:0 0 6px var(--accent2)"></div>
+              <span style="font-family:var(--mono);font-size:0.65rem;color:var(--accent2)">Re &lt; 2300 — Laminar</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:40px;height:3px;background:var(--accent3);border-radius:2px;box-shadow:0 0 6px var(--accent3)"></div>
+              <span style="font-family:var(--mono);font-size:0.65rem;color:var(--accent3)">2300 – 4000 — Transitional</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:40px;height:3px;background:var(--danger);border-radius:2px;box-shadow:0 0 6px var(--danger)"></div>
+              <span style="font-family:var(--mono);font-size:0.65rem;color:var(--danger)">Re &gt; 4000 — Turbulent</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem;padding:0.75rem;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);line-height:1.6;">
+            The <span style="color:var(--accent)">Darcy-Weisbach</span> equation is used for head loss. Friction factor is estimated via the Colebrook-White correlation for turbulent flow.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  DATA TABLES
+// ══════════════════════════════════
+const fluids = [
+  { name: 'Water (20°C)',       rho: 998.2,  mu: 0.001002 },
+  { name: 'Water (60°C)',       rho: 983.2,  mu: 0.000467 },
+  { name: 'Water (100°C)',      rho: 958.4,  mu: 0.000282 },
+  { name: 'Seawater (20°C)',    rho: 1025.0, mu: 0.001080 },
+  { name: 'Crude Oil',          rho: 870.0,  mu: 0.007200 },
+  { name: 'Diesel Fuel',        rho: 832.0,  mu: 0.003400 },
+  { name: 'Gasoline',           rho: 720.0,  mu: 0.000600 },
+  { name: 'Ethanol (20°C)',     rho: 789.0,  mu: 0.001200 },
+  { name: 'Glycerin (25°C)',    rho: 1261.0, mu: 0.950000 },
+  { name: 'Mercury (20°C)',     rho: 13546.0,mu: 0.001526 },
+  { name: 'Hydraulic Oil',      rho: 875.0,  mu: 0.046000 },
+  { name: 'Air (20°C, 1 atm)', rho: 1.204,  mu: 0.0000181 },
+  { name: 'Natural Gas',        rho: 0.717,  mu: 0.0000110 },
+  { name: 'Milk (whole)',       rho: 1030.0, mu: 0.002100 },
+  { name: 'Blood (37°C)',       rho: 1060.0, mu: 0.003000 },
+];
+
+const pipes = [
+  { material: 'Drawn Copper',      eps: 0.0015, cond: 'New' },
+  { material: 'Copper',            eps: 0.003,  cond: 'Smooth' },
+  { material: 'Commercial Steel',  eps: 0.046,  cond: 'New' },
+  { material: 'Stainless Steel',   eps: 0.002,  cond: 'Polished' },
+  { material: 'Cast Iron',         eps: 0.26,   cond: 'New' },
+  { material: 'Cast Iron',         eps: 1.0,    cond: 'Old/Rough' },
+  { material: 'Galvanized Iron',   eps: 0.15,   cond: 'New' },
+  { material: 'Galvanized Steel',  eps: 0.06,   cond: 'New' },
+  { material: 'PVC / HDPE',        eps: 0.0015, cond: 'Smooth' },
+  { material: 'Concrete',          eps: 0.3,    cond: 'Smooth form' },
+  { material: 'Concrete',          eps: 3.0,    cond: 'Rough' },
+  { material: 'Glass / Perspex',   eps: 0.0015, cond: 'Smooth' },
+  { material: 'Asphalt-lined',     eps: 0.12,   cond: 'General' },
+  { material: 'Wrought Iron',      eps: 0.046,  cond: 'New' },
+  { material: 'Ductile Iron',      eps: 0.26,   cond: 'Lined' },
+];
+
+// ══════════════════════════════════
+//  TABLE RENDERING
+// ══════════════════════════════════
+function renderFluidTable(data) {
+  const tbody = document.getElementById('fluid-tbody');
+  tbody.innerHTML = data.map((f, i) => `
+    <tr onclick="selectFluid(${fluids.indexOf(f)})" id="frow-${fluids.indexOf(f)}">
+      <td>${f.name}</td>
+      <td>${f.rho.toLocaleString()}</td>
+      <td>${f.mu.toExponential(3)}</td>
+      <td><button class="use-btn" onclick="event.stopPropagation();useFluid(${fluids.indexOf(f)})">USE</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderPipeTable(data) {
+  const tbody = document.getElementById('pipe-tbody');
+  tbody.innerHTML = data.map((p, i) => `
+    <tr onclick="selectPipe(${pipes.indexOf(p)})" id="prow-${pipes.indexOf(p)}">
+      <td>${p.material}</td>
+      <td>${p.eps}</td>
+      <td>${p.cond}</td>
+      <td><button class="use-btn" onclick="event.stopPropagation();usePipe(${pipes.indexOf(p)})">USE</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterTable(type) {
+  if (type === 'fluid') {
+    const q = document.getElementById('fluid-search').value.toLowerCase();
+    renderFluidTable(fluids.filter(f => f.name.toLowerCase().includes(q)));
+  } else {
+    const q = document.getElementById('pipe-search').value.toLowerCase();
+    renderPipeTable(pipes.filter(p => p.material.toLowerCase().includes(q) || p.cond.toLowerCase().includes(q)));
+  }
+}
+
+function selectFluid(idx) {
+  document.querySelectorAll('[id^=frow-]').forEach(r => r.classList.remove('selected'));
+  const row = document.getElementById('frow-' + idx);
+  if (row) row.classList.add('selected');
+}
+
+function selectPipe(idx) {
+  document.querySelectorAll('[id^=prow-]').forEach(r => r.classList.remove('selected'));
+  const row = document.getElementById('prow-' + idx);
+  if (row) row.classList.add('selected');
+}
+
+function useFluid(idx) {
+  const f = fluids[idx];
+  document.getElementById('density').value = f.rho;
+  document.getElementById('viscosity').value = f.mu;
+  selectFluid(idx);
+  switchTab('fluids');
+  flashField('density');
+  flashField('viscosity');
+}
+
+function usePipe(idx) {
+  const p = pipes[idx];
+  document.getElementById('roughness').value = (p.eps / 1000).toFixed(7);
+  selectPipe(idx);
+  switchTab('pipes');
+  flashField('roughness');
+}
+
+function flashField(id) {
+  const el = document.getElementById(id);
+  el.style.transition = 'background 0.1s';
+  el.style.background = 'rgba(0,255,157,0.15)';
+  setTimeout(() => { el.style.background = ''; }, 600);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === (name === 'fluids' ? 0 : 1)));
+  document.getElementById('tab-fluids').classList.toggle('active', name === 'fluids');
+  document.getElementById('tab-pipes').classList.toggle('active', name === 'pipes');
+}
+
+// ══════════════════════════════════
+//  UNIT CONVERSION
+// ══════════════════════════════════
+function toM3s(val, unit) {
+  const c = { m3s: 1, m3h: 1/3600, lps: 0.001, lpm: 0.001/60, gpm: 6.30902e-5 };
+  return val * c[unit];
+}
+function toMeters(val, unit) {
+  const c = { m: 1, mm: 0.001, in: 0.0254, ft: 0.3048 };
+  return val * c[unit];
+}
+
+// ══════════════════════════════════
+//  CALCULATION
+// ══════════════════════════════════
+function calculate() {
+  const Q_raw = parseFloat(document.getElementById('flow-rate').value);
+  const D_raw = parseFloat(document.getElementById('pipe-diam').value);
+  const rho   = parseFloat(document.getElementById('density').value);
+  const mu    = parseFloat(document.getElementById('viscosity').value);
+  const eps   = parseFloat(document.getElementById('roughness').value);
+  const fUnit = document.getElementById('flow-unit').value;
+  const dUnit = document.getElementById('diam-unit').value;
+
+  if ([Q_raw, D_raw, rho, mu, eps].some(v => isNaN(v) || v <= 0)) {
+    document.getElementById('result-output').innerHTML =
+      `<span style="color:var(--danger);font-family:var(--mono);font-size:0.8rem;">⚠ All 5 fields must be filled with positive values.</span>`;
+    document.getElementById('result-status').textContent = 'INPUT ERROR';
+    document.getElementById('status-msg').textContent = 'Validation failed — check input values';
+    return;
+  }
+
+  const Q = toM3s(Q_raw, fUnit);
+  const D = toMeters(D_raw, dUnit);
+  const A = Math.PI * D * D / 4;
+  const v = Q / A;
+  const Re = (rho * v * D) / mu;
+
+  // Friction factor (Colebrook-White, iterative)
+  let f = 0.02;
+  for (let i = 0; i < 50; i++) {
+    const rhs = -2 * Math.log10((eps / D) / 3.7 + 2.51 / (Re * Math.sqrt(f)));
+    f = 1 / (rhs * rhs);
+  }
+  // Head loss per 100 m
+  const L = 100;
+  const hf = f * (L / D) * (v * v) / (2 * 9.81);
+
+  let regime, regimeClass;
+  if (Re < 2300) { regime = 'Laminar'; regimeClass = 'laminar'; }
+  else if (Re < 4000) { regime = 'Transitional'; regimeClass = 'transitional'; }
+  else { regime = 'Turbulent'; regimeClass = 'turbulent'; }
+
+  document.getElementById('result-status').textContent = 'CALCULATED';
+  document.getElementById('status-msg').textContent = `v = ${v.toFixed(4)} m/s | Re = ${Re.toFixed(0)} | ${regime}`;
+
+  document.getElementById('result-output').innerHTML = `
+    <div class="calc-result-animate">
+      <div class="result-cards">
+        <div class="result-card primary">
+          <div class="rc-label">Flow Velocity — v</div>
+          <div class="rc-value">${v.toFixed(4)}</div>
+          <div class="rc-unit">m/s &nbsp;(${(v * 3.28084).toFixed(4)} ft/s)</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Reynolds Number — Re</div>
+          <div class="rc-value">${Re < 1000 ? Re.toFixed(1) : Math.round(Re).toLocaleString()}</div>
+          <div class="rc-unit">dimensionless</div>
+          <div class="flow-regime ${regimeClass}">● ${regime}</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Pipe Cross-Section — A</div>
+          <div class="rc-value">${(A * 10000).toFixed(4)}</div>
+          <div class="rc-unit">cm²</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Friction Factor — f</div>
+          <div class="rc-value">${f.toFixed(5)}</div>
+          <div class="rc-unit">Darcy-Weisbach</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Head Loss per 100 m — h<sub>f</sub></div>
+          <div class="rc-value">${hf.toFixed(3)}</div>
+          <div class="rc-unit">m H₂O / 100 m pipe</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Kinetic Energy / Volume</div>
+          <div class="rc-value">${(0.5 * rho * v * v).toFixed(2)}</div>
+          <div class="rc-unit">Pa  (½ρv²)</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function resetForm() {
+  ['flow-rate','pipe-diam','density','viscosity','roughness'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('result-output').innerHTML =
+    '<span style="color:var(--text-dim);font-family:var(--mono);font-size:0.75rem;">Enter values above and click Calculate to see results.</span>';
+  document.getElementById('result-status').textContent = 'AWAITING INPUT';
+  document.getElementById('status-msg').textContent = 'System ready — awaiting calculation';
+  document.querySelectorAll('.lookup-table tbody tr').forEach(r => r.classList.remove('selected'));
+}
+
+// ══════════════════════════════════
+//  LOGIN / LOGOUT
+// ══════════════════════════════════
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  let ok = true;
+
+  ['err-user','err-pass'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('login-user').classList.remove('error');
+  document.getElementById('login-pass').classList.remove('error');
+
+  if (!user) {
+    document.getElementById('err-user').style.display = 'block';
+    document.getElementById('login-user').classList.add('error');
+    ok = false;
+  }
+  if (!pass) {
+    document.getElementById('err-pass').style.display = 'block';
+    document.getElementById('login-pass').classList.add('error');
+    ok = false;
+  }
+  if (ok && (user !== 'admin' || pass !== '1234')) {
+    document.getElementById('err-user').textContent = 'Invalid credentials';
+    document.getElementById('err-user').style.display = 'block';
+    document.getElementById('login-user').classList.add('error');
+    document.getElementById('login-pass').classList.add('error');
+    ok = false;
+  }
+  if (!ok) return;
+
+  document.getElementById('display-user').textContent = user;
+  document.getElementById('login-page').classList.remove('active');
+  document.getElementById('calc-page').classList.add('active');
+}
+
+function doLogout() {
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('calc-page').classList.remove('active');
+  document.getElementById('login-page').classList.add('active');
+  resetForm();
+}
+
+// Enter key on login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active')) {
+    doLogin();
+  }
+});
+
+// ══════════════════════════════════
+//  INIT
+// ══════════════════════════════════
+renderFluidTable(fluids);
+renderPipeTable(pipes);
+</script>
+</body>
+</html>

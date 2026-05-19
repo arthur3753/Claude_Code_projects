@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Wissenschaftlicher Taschenrechner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="rechner">
+
+    <!-- Anzeige -->
+    <div class="anzeige">0</div>
+
+    <!-- Wissenschaftliche Tasten -->
+    <div class="tasten wissenschaft">
+
+      <!-- Reihe 1: Trigonometrie -->
+      <button class="wiss">sin</button>
+      <button class="wiss">cos</button>
+      <button class="wiss">tan</button>
+      <button class="wiss">cot</button>
+      <button class="wiss leer" disabled></button>
+
+      <!-- Reihe 2: Potenzen und Konstanten -->
+      <button class="wiss">π</button>
+      <button class="wiss">e</button>
+      <button class="wiss">√</button>
+      <button class="wiss">x²</button>
+      <button class="wiss">xⁿ</button>
+
+      <!-- Reihe 3: Klammern und Extras -->
+      <button class="wiss">(</button>
+      <button class="wiss">)</button>
+      <button class="wiss">1/x</button>
+      <button class="wiss">+/-</button>
+      <button class="wiss">%</button>
+
+      <!-- Reihe 4: Logarithmus und Umrechnung -->
+      <button class="wiss">log</button>
+      <button class="wiss">ln</button>
+      <button class="wiss">rad→°</button>
+      <button class="wiss">°→rad</button>
+      <button id="modusBtn" class="wiss modus-btn">DEG</button>
+
+    </div>
+
+    <!-- Trennlinie -->
+    <hr class="trennlinie">
+
+    <!-- Basis-Tasten -->
+    <div class="tasten basis">
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="operator">+</button>
+      <button class="operator">-</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">*</button>
+      <button class="operator">/</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="loeschen">C</button>
+      <button class="loeschen">CE</button>
+
+      <button>0</button>
+      <button>.</button>
+      <button class="gleich">=</button>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

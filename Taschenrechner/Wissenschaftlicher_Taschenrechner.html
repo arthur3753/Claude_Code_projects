@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Wissenschaftlicher Taschenrechner</title>
+  <style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background-color: #f0f0f0;
+  font-family: Arial, sans-serif;
+}
+
+.rechner {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  padding: 16px;
+  width: 360px;
+}
+
+.anzeige {
+  background-color: #e8e8e8;
+  border: 1px solid #bbbbbb;
+  border-radius: 4px;
+  text-align: right;
+  padding: 12px;
+  font-size: 24px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+
+/* Wissenschaftlicher Bereich: 5 Spalten */
+.tasten.wissenschaft {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.trennlinie {
+  border: none;
+  border-top: 1px solid #cccccc;
+  margin: 8px 0;
+}
+
+/* Basis-Bereich: 5 Spalten */
+.tasten.basis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* Alle Tasten */
+.tasten button {
+  padding: 12px 4px;
+  font-size: 14px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+}
+
+.tasten button:hover {
+  filter: brightness(0.92);
+}
+
+/* Wissenschaftliche Tasten: lila */
+.tasten button.wiss {
+  background-color: #e8d5f5;
+  color: #4a0080;
+  font-size: 12px;
+}
+
+/* Leere Taste in Reihe 1 */
+.tasten button.leer {
+  background-color: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.tasten button.leer:hover {
+  filter: none;
+}
+
+/* Operator-Tasten: blau */
+.tasten button.operator {
+  background-color: #cce5ff;
+  color: #004085;
+}
+
+/* Gleich-Taste: grün */
+.tasten button.gleich {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Löschen-Tasten: rot */
+.tasten button.loeschen {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* DEG-Modus: blau */
+.tasten button.modus-btn {
+  background-color: #004085 !important;
+  color: white !important;
+  font-weight: bold;
+}
+
+/* RAD-Modus: orange */
+.tasten button.modus-btn.rad {
+  background-color: #856404 !important;
+  color: white !important;
+}
+  </style>
+</head>
+<body>
+
+  <div class="rechner">
+
+    <!-- Anzeige -->
+    <div class="anzeige">0</div>
+
+    <!-- Wissenschaftliche Tasten -->
+    <div class="tasten wissenschaft">
+
+      <!-- Reihe 1: Trigonometrie -->
+      <button class="wiss">sin</button>
+      <button class="wiss">cos</button>
+      <button class="wiss">tan</button>
+      <button class="wiss">cot</button>
+      <button class="wiss leer" disabled></button>
+
+      <!-- Reihe 2: Potenzen und Konstanten -->
+      <button class="wiss">π</button>
+      <button class="wiss">e</button>
+      <button class="wiss">√</button>
+      <button class="wiss">x²</button>
+      <button class="wiss">xⁿ</button>
+
+      <!-- Reihe 3: Klammern und Extras -->
+      <button class="wiss">(</button>
+      <button class="wiss">)</button>
+      <button class="wiss">1/x</button>
+      <button class="wiss">+/-</button>
+      <button class="wiss">%</button>
+
+      <!-- Reihe 4: Logarithmus und Umrechnung -->
+      <button class="wiss">log</button>
+      <button class="wiss">ln</button>
+      <button class="wiss">rad→°</button>
+      <button class="wiss">°→rad</button>
+      <button id="modusBtn" class="wiss modus-btn">DEG</button>
+
+    </div>
+
+    <!-- Trennlinie -->
+    <hr class="trennlinie">
+
+    <!-- Basis-Tasten -->
+    <div class="tasten basis">
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="operator">+</button>
+      <button class="operator">-</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">*</button>
+      <button class="operator">/</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="loeschen">C</button>
+      <button class="loeschen">CE</button>
+
+      <button>0</button>
+      <button>.</button>
+      <button class="gleich">=</button>
+    </div>
+
+  </div>
+
+  <script>
+const anzeige = document.querySelector('.anzeige');
+const modusBtn = document.getElementById('modusBtn');
+let ausdruck = '';
+let gradModus = true;
+
+modusBtn.addEventListener('click', () => {
+  gradModus = !gradModus;
+  modusBtn.textContent = gradModus ? 'DEG' : 'RAD';
+  modusBtn.classList.toggle('rad', !gradModus);
+});
+
+function runden(wert) {
+  return parseFloat(parseFloat(wert).toPrecision(10));
+}
+
+function zuRadiant(wert) {
+  return gradModus ? wert * Math.PI / 180 : wert;
+}
+
+document.querySelectorAll('.tasten button').forEach(taste => {
+  taste.addEventListener('click', () => {
+    const wert = taste.textContent;
+
+    if (wert === 'C') {
+      ausdruck = '';
+      anzeige.textContent = '0';
+
+    } else if (wert === 'CE') {
+      ausdruck = ausdruck.slice(0, -1);
+      anzeige.textContent = ausdruck || '0';
+
+    } else if (wert === '=') {
+      try {
+        ausdruck = String(runden(eval(ausdruck)));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+
+    } else if (['sin', 'cos', 'tan', 'cot'].includes(wert)) {
+      try {
+        const zahl = eval(ausdruck);
+        let ergebnis;
+        if (wert === 'sin') ergebnis = Math.sin(zuRadiant(zahl));
+        else if (wert === 'cos') ergebnis = Math.cos(zuRadiant(zahl));
+        else if (wert === 'tan') ergebnis = Math.tan(zuRadiant(zahl));
+        else if (wert === 'cot') ergebnis = 1 / Math.tan(zuRadiant(zahl));
+        ausdruck = String(runden(ergebnis));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+
+    } else if (['log', 'ln', '√'].includes(wert)) {
+      try {
+        const zahl = eval(ausdruck);
+        let ergebnis;
+        if (wert === 'log') ergebnis = Math.log10(zahl);
+        else if (wert === 'ln') ergebnis = Math.log(zahl);
+        else if (wert === '√') ergebnis = Math.sqrt(zahl);
+        ausdruck = String(runden(ergebnis));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+
+    } else if (wert === 'x²') {
+      try {
+        ausdruck = String(runden(eval(ausdruck) ** 2));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else if (wert === 'xⁿ') {
+      ausdruck += '**';
+      anzeige.textContent = ausdruck;
+    } else if (wert === 'π') {
+      ausdruck += 'Math.PI';
+      anzeige.textContent = ausdruck;
+    } else if (wert === 'e') {
+      ausdruck += 'Math.E';
+      anzeige.textContent = ausdruck;
+    } else if (wert === '1/x') {
+      try {
+        ausdruck = String(runden(1 / eval(ausdruck)));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else if (wert === '+/-') {
+      try {
+        ausdruck = String(runden(-eval(ausdruck)));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else if (wert === '%') {
+      try {
+        ausdruck = String(runden(eval(ausdruck) / 100));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else if (wert === 'rad→°') {
+      try {
+        ausdruck = String(runden(eval(ausdruck) * 180 / Math.PI));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else if (wert === '°→rad') {
+      try {
+        ausdruck = String(runden(eval(ausdruck) * Math.PI / 180));
+        anzeige.textContent = ausdruck;
+      } catch {
+        anzeige.textContent = 'Fehler';
+        ausdruck = '';
+      }
+    } else {
+      ausdruck += wert;
+      anzeige.textContent = ausdruck;
+    }
+  });
+});
+  </script>
+</body>
+</html>
